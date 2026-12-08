@@ -1,0 +1,8 @@
+[project]
+name = "anki-regex"
+version = "1.0"
+description = "Anki deck for learning regular expressions by using them: typed patterns tested on the card, with drills that change every review"
+requires-python = ">=3.12"
+dependencies = [
+    "genanki>=0.13.1",
+]
