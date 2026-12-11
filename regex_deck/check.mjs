@@ -16,7 +16,8 @@ function spans(p, f, text) {
   const out = [];
   let m;
   while ((m = re.exec(text)) !== null) {
-    out.push([m.index, m.index + m[0].length]);
+    // [start, end, group 1, ...], with null for a group that took no part, as Python's None
+    out.push([m.index, m.index + m[0].length, ...m.slice(1).map((g) => (g === undefined ? null : g))]);
     if (m[0] === "") re.lastIndex++;
   }
   return out;

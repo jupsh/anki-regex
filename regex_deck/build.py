@@ -166,6 +166,12 @@ def groups_html(rx, matches):
     return f'<table class="groups"><tr><th>match</th>{head}</tr>{rows}</table>'
 
 
+def engine(d):
+    """Answers follow Python. Where JavaScript disagrees (a drill with a flavor note), the front says
+    so up front: the learner can't pick between the two otherwise."""
+    return '<span class="engine">In Python:</span> ' if getattr(d, "flavor", "") else ""
+
+
 def compile_predict(d, problems, jobs):
     variants, has_groups = [], False
     for k, (p, t, f) in enumerate(d.variants):
@@ -180,12 +186,14 @@ def compile_predict(d, problems, jobs):
         variants.append({"p": pattern_html(p, f), "t": subject(t), "r": subject(t, spans),
                          "m": found + groups_html(rx, ms)})
         if "x" not in f:
+            # each match as [start, end, group 1, group 2, ...]: the card shows the captures too
+            want = [[*m.span(), *m.groups()] for m in ms]
             jobs.append(({"t": "spans", "p": to_js(p), "f": f, "text": t},
-                         lambda got, spans=spans: got == [list(s) for s in spans],
+                         lambda got, want=want: got == want,
                          d, f"{p!r} /{f} on {t!r}"))
     prompt = ("What does it match, and what does each group capture?" if has_groups
               else "What does it match? Every match, left to right.")
-    return {"kind": "predict", "variants": variants, "prompt": prompt}
+    return {"kind": "predict", "variants": variants, "prompt": engine(d) + prompt}
 
 
 def compile_pick(d, problems, jobs):
@@ -202,7 +210,7 @@ def compile_pick(d, problems, jobs):
                          lambda got, want=want: got is want, d, f"{s!r}"))
     if len(d.yes) < 1 or len(d.no) < 1 or len(d.yes) + len(d.no) < d.show:
         problems.add(d.skill, "a pick needs a yes, a no and at least `show` strings")
-    prompt = ("Which strings does it match <b>completely</b>?" if d.full
+    prompt = engine(d) + ("Which strings does it match <b>completely</b>?" if d.full
               else "Which strings contain a match?") + ' <span class="muted">Tap them.</span>'
     return {"kind": "pick", "pattern": pattern_html(d.pattern, d.flags), "prompt": prompt,
             "choices": choices, "show": d.show}
@@ -278,7 +286,7 @@ def compile_replace(d, problems, jobs):
             jobs.append(({"t": "sub", "p": to_js(d.pattern), "f": d.flags, "r": js_repl(d.repl),
                           "text": t, "count": d.count},
                          lambda got, out=out: got == out, d, f"{t!r}"))
-    prompt = "What's the result?" + (" (first match only)" if d.count == 1 else " (every match)")
+    prompt = engine(d) + "What's the result?" + (" (first match only)" if d.count == 1 else " (every match)")
     return {"kind": "replace", "variants": variants, "prompt": prompt}
 
 
@@ -427,7 +435,10 @@ document.addEventListener('focusin', function (e) {
   var card = e.target.closest('.pv');
   if (card) window.__current = card;
 });
+// render every front without each typed drill grabbing focus (and scrolling the page to it)
+window.__rxNoFocus = true;
 Array.prototype.forEach.call(document.querySelectorAll('.pv'), function (c) { show(c, 'q'); });
+window.__rxNoFocus = false;
 """
 
 

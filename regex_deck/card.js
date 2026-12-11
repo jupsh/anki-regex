@@ -64,7 +64,10 @@
   }
 
   function lastVariant(id) {
-    try { return Number(G.localStorage.getItem("rxv:" + id)); } catch (e) { return -1; }
+    try {
+      var s = G.localStorage.getItem("rxv:" + id);
+      return s === null ? -1 : Number(s);
+    } catch (e) { return -1; }
   }
 
   function rememberVariant(id, v) {
@@ -137,9 +140,21 @@
       .concat(no.map(function (i) { return [v.no[i], false]; }));
   };
 
+  function unshown(n, shown) {
+    return range(n).filter(function (i) { return shown.indexOf(i) < 0; });
+  }
+
+  // the strings shown on the front, then every other one the variant has: all of them grade
+  RX.allCases = function (v, st) {
+    var shown = RX.cases(v, st.yes, st.no);
+    return { shown: shown.length, cases: shown.concat(RX.cases(v, unshown(v.yes.length, st.yes),
+                                                                 unshown(v.no.length, st.no))) };
+  };
+
   function report(d, v, st, pattern) {
     if (!pattern) return '<div class="verdict none">You didn’t type a pattern.</div>';
-    var res = RX.run(v, d.mode, d.flags, pattern, RX.cases(v, st.yes, st.no));
+    var all = d.mode === "find" ? { shown: 0, cases: [] } : RX.allCases(v, st);
+    var res = RX.run(v, d.mode, d.flags, pattern, all.cases);
     if (res.error) return '<div class="verdict bad">Not a valid regex: ' + esc(res.error) + "</div>";
     var out = "";
     if (d.mode === "find") {
@@ -151,14 +166,21 @@
       out += '<div class="found"><span class="k">wanted</span> ' + v.find.map(chip).join(" ") + "</div>";
       return out;
     }
+    // every string grades; the hidden ones are listed only when they fail
+    var n = res.rows.length, hidden = n - all.shown;
     var bad = res.rows.filter(function (r) { return !r.ok; }).length;
+    var badHidden = res.rows.slice(all.shown).filter(function (r) { return !r.ok; });
     out += '<div class="verdict ' + (bad ? "bad" : "good") + '">' +
-      (bad ? "✗ " + bad + " of " + res.rows.length + " wrong" : "✓ All " + res.rows.length + " right") + "</div>";
-    out += '<table class="results">' + res.rows.map(function (r) {
+      (bad ? "✗ " + bad + " of " + n + " wrong" : "✓ All " + n + " right") +
+      (hidden ? ' <span class="muted">(' + hidden + " not shown on the front)</span>" : "") + "</div>";
+    function row(r) {
       return '<tr class="' + (r.ok ? "ok" : "fail") + '"><td class="mark">' + (r.ok ? "✓" : "✗") +
         '</td><td class="s">' + subject(r.s, r.span ? [r.span] : []) + '</td><td class="want">' +
         (r.want ? "should match" : "shouldn’t match") + "</td></tr>";
-    }).join("") + "</table>";
+    }
+    out += '<table class="results">' + res.rows.slice(0, all.shown).map(row).join("") +
+      (badHidden.length ? '<tr class="sep"><td colspan="3">Also tested (not on the front)</td></tr>' +
+        badHidden.map(row).join("") : "") + "</table>";
     return out;
   }
 
@@ -202,8 +224,10 @@
     });
   }
 
+  // G.__rxNoFocus: set by the HTML preview while it renders every card at once
   function focusSoon(el) {
-    if (!document.documentElement.classList.contains("mobile")) setTimeout(function () { el.focus(); }, 0);
+    if (G.__rxNoFocus || document.documentElement.classList.contains("mobile")) return;
+    setTimeout(function () { el.focus(); }, 0);
   }
 
   var FRONT = {

@@ -20,8 +20,9 @@ JavaScript, grep, sed) · 9. Mixed practice
 - **72 drills with 177 variants.** Each review picks a variant at random, and never the same one
   twice in a row:
   - **Write** (25): type a pattern, or fix a buggy one. The card runs it against test strings
-    and marks each ✓ or ✗, so any correct pattern counts, not just the reference answer. Test
-    strings are sampled from a larger pool each time.
+    and marks each ✓ or ✗, so any correct pattern counts, not just the reference answer. The
+    front shows a sample of the test strings, different each time; the verdict uses all of
+    them, and lists any unshown one your pattern gets wrong.
   - **Predict** (20): what does this pattern match in this text? The back highlights every match
     and shows what each group captured.
   - **Pick** (14): tap the strings the pattern matches; the back marks each pick right or wrong.

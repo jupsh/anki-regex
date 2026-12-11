@@ -89,8 +89,10 @@ SECTION = Section(4, "Groups and alternation", [
     C(r"What does `\1` match inside a pattern?",
       r"The **same text** group 1 matched, not the same pattern. `(\w)\1` matches a doubled "
       r"character like ``oo`` in ``book``; `(\w)\w` would match any two word characters.",
-      r"Backreferences make regexes more powerful than 'regular': no finite automaton can match "
-      r"repeated text like this."),
+      r"With an unbounded group, backreferences go beyond 'regular': `(\w+)\1` matches a word "
+      r"followed by itself, ``abcabc``, however long the word. No finite automaton can, because "
+      r"it would have to remember the whole word. (`(\w)\1` alone is still regular: one "
+      r"character is a finite amount to remember.)"),
 
     M("A backreference repeats the matched text", r"(\w)\1", ["bookkeeper", "aabbcd"],
       expect=["oo", "kk", "ee"],

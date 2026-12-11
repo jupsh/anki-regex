@@ -29,6 +29,7 @@ p { margin: 0 0 .6em; }
 .skill::before { content: "Skill: "; }
 hr#answer { border: none; border-top: 1px solid var(--line); margin: 18px 0 14px; }
 .prompt, .hint { color: var(--muted); font-size: .85em; margin: 10px 0; }
+.prompt .engine { color: var(--accent); font-weight: 700; }
 .muted { color: var(--muted); font-weight: 400; }
 .k { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 
@@ -90,6 +91,7 @@ table.results td.mark { font-weight: 700; }
 table.results tr.ok td.mark { color: var(--good); } table.results tr.fail td.mark { color: var(--bad); }
 table.results tr.fail { background: #fef2f2; }
 table.results td.want { font-size: .78em; color: var(--muted); }
+table.results tr.sep td { padding-top: 10px; font-size: .78em; color: var(--muted); border-bottom: none; }
 table.results td.s .subj { word-break: normal; overflow-wrap: anywhere; }
 table.results.pick td.s { white-space: nowrap; }
 

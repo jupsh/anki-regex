@@ -11,7 +11,9 @@ SECTION = Section(8, "Tools and flavors", [
     C(r"Python: how do «re.search», «re.match» and «re.fullmatch» differ?",
       r"«search» finds a match **anywhere**. «match» only at the **start** of the string. "
       r"«fullmatch» only if the **whole** string matches.",
-      r"«re.match» ignores «re.M»: it still means the start of the string, not of each line."),
+      r"«re.M» doesn't move where «re.match» starts: it still tries only the start of the "
+      r"string, never the start of a later line. Anchors inside the pattern do follow «re.M»: "
+      r"«re.match(r'a$', 'a\nb', re.M)» matches, and without «re.M» it doesn't."),
 
     C(r"Python: what does «re.findall(r'(\w+)@(\w+)', 'a@b c@d')» return?",
       r"``[('a', 'b'), ('c', 'd')]``. When the pattern has groups, «findall» returns the "

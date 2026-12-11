@@ -29,9 +29,11 @@ blank line starts a new paragraph. Use raw strings, and use `r"""..."""` when th
 
 **Write drills** run in JavaScript, so their answers use `(?<name>...)` for named groups and no
 `x` flag. Each review shows a sample of the `yes` and `no` strings, but **always `yes[0]` and
-`no[0]`**: put the most telling cases first. List tempting wrong answers in `wrong`: the build
-checks that each one fails on `yes[0]` or `no[0]`, so a review can never pass it. A `given`
-pattern (a bug to fix) is pre-filled in the box and checked the same way.
+`no[0]`**: put the most telling cases first. The back grades against every string, shown or
+not, so the task text must say enough to decide all of them. List tempting wrong answers in
+`wrong`: the build checks that each one fails on `yes[0]` or `no[0]`, so the learner can see why
+it's wrong from the front. A `given` pattern (a bug to fix) is pre-filled in the box and checked
+the same way.
 
 Build with `uv run python regex_deck/build.py --html out.html` and try your cards in `out.html`.
 The build stops when:
@@ -39,8 +41,9 @@ The build stops when:
 - a reference answer fails one of its tests, in Python or in JavaScript;
 - a wrong answer (or a `given` bug) would pass the always-shown tests;
 - a predict, pick or replace drill's `expect` doesn't match what Python computes;
-- Python and JavaScript disagree and the drill has no `flavor` note explaining why, or it has
-  one but they agree;
+- Python and JavaScript disagree (on a match, or on what a group captured) and the drill has
+  no `flavor` note explaining why, or it has one but they agree. A drill with a `flavor` note
+  says "In Python:" on its front, since its answers follow Python;
 - a skill name or concept front is used twice.
 
 Every push and pull request is also built on GitHub.

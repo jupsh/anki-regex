@@ -65,7 +65,7 @@ SECTION = Section(9, "Mixed practice", [
           V("Match exactly three comma-separated fields, none empty, like ``a,b,c``",
             yes=["a,b,c", "1,22,333", "x y,z,w"], no=["a,b,c,d", "a,b", "a,,c"],
             answer=[r"[^,]+,[^,]+,[^,]+", r"[^,]+(,[^,]+){2}"], wrong=[r".+,.+,.+"]),
-          V("Match a semantic version like ``1.2.3``", yes=["1.0.0", "10.20.30", "0.1.12"],
+          V("Match a three-part numeric version like ``1.2.3``: three runs of digits joined by dots", yes=["1.0.0", "10.20.30", "0.1.12"],
             no=["1-2-3", "1.0", "1.0.0.0", "v1.0.0"],
             answer=[r"\d+\.\d+\.\d+", r"\d+(\.\d+){2}"], wrong=[r"\d+.\d+.\d+"]),
           V("Match a string in double quotes that may contain escaped quotes, like ``\"say \\\"hi\\\"\"``",

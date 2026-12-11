@@ -18,11 +18,11 @@ def _span(cls, text):
 def _escape_token(p, i):
     """The escape starting at p[i] == '\\': (token, css class)."""
     n = p[i + 1:i + 2]
-    if n in ("g", "k") and p[i + 2:i + 3] == "<":
-        end = p.find(">", i)
+    # an unclosed \g< or \p{ falls through to the two-character case, so the highlighter advances
+    if n in ("g", "k") and p[i + 2:i + 3] == "<" and (end := p.find(">", i)) >= 0:
         return p[i:end + 1], "ref"
-    if n in ("p", "P") and p[i + 2:i + 3] == "{":
-        return p[i:p.find("}", i) + 1], "cls"
+    if n in ("p", "P") and p[i + 2:i + 3] == "{" and (end := p.find("}", i)) >= 0:
+        return p[i:end + 1], "cls"
     if n == "x":
         return p[i:i + 4], "esc"
     if n == "u":
